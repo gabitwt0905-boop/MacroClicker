@@ -67,7 +67,7 @@ textarea{min-height:80px;resize:vertical}
 <button class="fab" id="fab" aria-label="Adicionar">+</button>
 <nav>
 <button id="t-agenda" onclick="go('agenda')"><b>📅</b>Agenda</button>
-<button id="t-lides" onclick="go('lides')"><b>📁</b>Lides</button>
+<button id="t-leads" onclick="go('leads')"><b>📁</b>Leads</button>
 </nav>
 <script>
 var S={visits:[],folders:[],fired:[]},tab='agenda',openF=null,sel=today(),mon=sel.slice(0,7);
@@ -88,11 +88,11 @@ function go(t){tab=t;openF=null;render()}
 function pick(k){sel=k;mon=k.slice(0,7);render()}
 function mv(n){var d=new Date(+mon.slice(0,4),+mon.slice(5)-1+n,1);mon=d.toLocaleDateString('sv-SE').slice(0,7);render()}
 function render(){
- var a=$('#app');$('#t-agenda').className=tab==='agenda'?'on':'';$('#t-lides').className=tab==='lides'?'on':'';
+ var a=$('#app');$('#t-agenda').className=tab==='agenda'?'on':'';$('#t-leads').className=tab==='leads'?'on':'';
  if(tab==='agenda'){$('#ttl').textContent='Minha agenda';a.innerHTML=agenda();$('#fab').onclick=function(){editVisit()}}
  else if(openF){var f=S.folders.find(function(x){return x.id===openF});if(!f){openF=null;return render()}
   $('#ttl').textContent=f.name;a.innerHTML=folder(f);$('#fab').onclick=function(){editLead(f.id)}}
- else{$('#ttl').textContent='Lides';a.innerHTML=folders();$('#fab').onclick=function(){editFolder()}}
+ else{$('#ttl').textContent='Leads';a.innerHTML=folders();$('#fab').onclick=function(){editFolder()}}
 }
 function cal(){
  var y=+mon.slice(0,4),m=+mon.slice(5)-1,first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),
@@ -107,7 +107,7 @@ function agenda(){
  var n=Date.now(),h='',canN='Notification' in window;
  var due=S.visits.filter(function(v){return !v.done&&remTs(v)<=n&&n<vts(v)}).sort(function(a,b){return vts(a)-vts(b)});
  if(due.length)h+='<div class="alert"><b>🔔 Lembrete</b><br>'+due.map(function(v){return esc(v.name)+' · '+dayLabel(v.date).split(' · ')[0]+' às '+v.time}).join('<br>')+'</div>';
- h+=cal();
+ h+=cbCards()+cal();
  var dv=S.visits.filter(function(v){return v.date===sel}).sort(function(a,b){return vts(a)-vts(b)});
  h+='<h2>'+esc(dayLabel(sel))+'</h2>';
  return h+(dv.length?dv.map(function(v){return vcard(v)}).join(''):'<div class="empty"><b>🗓️</b>Nenhuma visita neste dia.<br>Toque em + para agendar.</div>')}
@@ -116,20 +116,48 @@ function vcard(v){var rt=remTs(v);
  +(v.phone?'<div class="mut">📱 '+esc(v.phone)+'</div>':'')+(v.addr?'<div class="mut">📍 '+esc(v.addr)+'</div>':'')+(v.notes?'<div class="mut">'+esc(v.notes)+'</div>':'')
  +(v.done?'':'<div class="aviso">🔔 Aviso: '+esc(fd(rt,{weekday:'short',day:'numeric',month:'short'}))+' às '+new Date(rt).getHours()+'h</div>')+'</div></div>'
  +'<div class="acts">'+(v.phone?'<a class="btn call" href="tel:'+esc(String(v.phone).replace(/[^\d+]/g,''))+'">📞 Ligar</a>':'')
- +'<button onclick="openLides(\''+v.id+'\')">📁 Lides</button>'
+ +'<button onclick="openLeads(\''+v.id+'\')">📁 Leads</button><button onclick="cbVisit(\''+v.id+'\')">🕑 Ligar depois</button>'
  +'<button onclick="done(\''+v.id+'\')">'+(v.done?'Reabrir':'✓ Concluir')+'</button>'
  +'<button onclick="editVisit(\''+v.id+'\')">Editar</button><button class="danger" onclick="delVisit(\''+v.id+'\')">Excluir</button></div></div>'}
 function folders(){
  if(!S.folders.length)return '<div class="empty"><b>📁</b>Nenhuma pasta ainda.<br>Toque em + para adicionar uma pessoa visitada.</div>';
  return '<h2>Pessoas visitadas</h2>'+S.folders.slice().sort(function(a,b){return a.name.localeCompare(b.name,'pt-BR')}).map(function(f){
-  return '<div class="card row" onclick="openF=\''+f.id+'\';render()" style="cursor:pointer"><div class="grow"><div class="name">'+esc(f.name)+'</div></div><span class="badge">'+f.leads.length+' lide'+(f.leads.length===1?'':'s')+'</span><span class="chev">›</span></div>'}).join('')}
+  return '<div class="card row" onclick="openF=\''+f.id+'\';render()" style="cursor:pointer"><div class="grow"><div class="name">'+esc(f.name)+(f.cb?' 🕑':'')+'</div></div><span class="badge">'+f.leads.length+' lead'+(f.leads.length===1?'':'s')+'</span><span class="chev">›</span></div>'}).join('')}
 function folder(f){
  var h='<button class="back" onclick="openF=null;render()">‹ Todas as pessoas</button>';
- h+='<div class="acts" style="margin:0 0 6px"><button onclick="editFolder(\''+f.id+'\')">Renomear pasta</button><button class="danger" onclick="delFolder(\''+f.id+'\')">Excluir pasta</button></div>';
- if(!f.leads.length)return h+'<div class="empty"><b>🤝</b>Nenhum lide nesta pasta.<br>Toque em + para adicionar.</div>';
- return h+'<h2>Lides indicados por '+esc(f.name)+'</h2>'+f.leads.map(function(l){
+ h+=(f.phone?'<div class="mut">📱 '+esc(f.phone)+'</div>':'')+(f.cb?'<div class="aviso">🕑 Ligar em '+cbTxt(f.cb)+'</div>':'')+'<div class="acts" style="margin:6px 0">'+(f.phone?'<a class="btn call" href="tel:'+esc(String(f.phone).replace(/[^\d+]/g,''))+'">📞 Ligar</a>':'')+'<button onclick="editCb(\''+f.id+'\')">🕑 Lembrar de ligar</button><button onclick="editFolder(\''+f.id+'\')">Editar</button><button class="danger" onclick="delFolder(\''+f.id+'\')">Excluir</button></div>';
+ if(!f.leads.length)return h+'<div class="empty"><b>🤝</b>Nenhum lead nesta pasta.<br>Toque em + para adicionar.</div>';
+ return h+'<h2>Leads indicados por '+esc(f.name)+'</h2>'+f.leads.map(function(l){
   return '<div class="card"><div class="name">'+esc(l.name)+'</div><div class="mut">📱 '+esc(l.phone)+'</div>'+(l.obs?'<div class="mut">'+esc(l.obs)+'</div>':'')
-  +'<div class="acts"><a class="btn call" href="tel:'+esc(String(l.phone).replace(/[^\d+]/g,''))+'">📞 Ligar</a><button onclick="editLead(\''+f.id+'\',\''+l.id+'\')">Editar</button><button class="danger" onclick="delLead(\''+f.id+'\',\''+l.id+'\')">Excluir</button></div></div>'}).join('')}
+  +stLine(l)+'<div class="acts"><a class="btn call" href="tel:'+esc(String(l.phone).replace(/[^\d+]/g,''))+'">📞 Ligar</a><button onclick="agendar(\''+f.id+'\',\''+l.id+'\')">📅 Agendado</button><button onclick="nao(\''+f.id+'\',\''+l.id+'\')">📵 Não atendeu</button><button onclick="editCb(\''+f.id+'\',\''+l.id+'\')">🕑 Ligar outro dia</button><button onclick="editLead(\''+f.id+'\',\''+l.id+'\')">Editar</button><button class="danger" onclick="delLead(\''+f.id+'\',\''+l.id+'\')">Excluir</button></div></div>'}).join('')}
+function cbTs(c){return new Date(c.date+'T'+c.time+':00').getTime()}
+function cbTxt(c){return c.date.split('-').reverse().join('/')+' às '+c.time}
+function rems(){var L=[];
+ S.visits.forEach(function(v){if(!v.done)L.push({k:'v'+v.id,ts:remTs(v),end:vts(v),t:'Visita agendada',b:v.name+' · '+cbTxt(v)})});
+ S.folders.forEach(function(f){
+  if(f.cb)L.push({k:'f'+f.id,ts:cbTs(f.cb),end:1e15,t:'Ligar para '+f.name,b:f.phone||'Lembrete de ligação'});
+  f.leads.forEach(function(l){if(l.cb)L.push({k:'l'+l.id,ts:cbTs(l.cb),end:1e15,t:'Ligar para '+l.name,b:(l.phone||'')+(l.obs?' · '+l.obs:'')})})});
+ return L}
+function cbCards(){var n=Date.now(),h='';
+ S.folders.forEach(function(f){if(f.cb&&cbTs(f.cb)<=n)h+=cbCard(f.name,f.phone,f.id,'');
+  f.leads.forEach(function(l){if(l.cb&&cbTs(l.cb)<=n)h+=cbCard(l.name,l.phone,f.id,l.id)})});
+ return h?'<h2>Ligações para fazer</h2>'+h:''}
+function cbCard(nm,ph,fid,lid){return '<div class="card" style="border-color:var(--gold)"><div class="name">📞 '+esc(nm)+'</div>'+(ph?'<div class="mut">'+esc(ph)+'</div>':'')
+ +'<div class="acts">'+(ph?'<a class="btn call" href="tel:'+esc(String(ph).replace(/[^\d+]/g,''))+'">📞 Ligar</a>':'')+'<button onclick="clearCb(\''+fid+'\',\''+lid+'\')">✓ Feito</button></div></div>'}
+function fnd(fid){return S.folders.find(function(x){return x.id===fid})}
+function lnd(fid,lid){return fnd(fid).leads.find(function(x){return x.id===lid})}
+function clearCb(fid,lid){if(lid){var l=lnd(fid,lid);delete l.cb;l.st=''}else delete fnd(fid).cb;save();render()}
+function stLine(l){var v=l.st==='agendado'&&S.visits.find(function(x){return x.id===l.ag}),s='';
+ if(l.st==='agendado')s='📅 Agendado'+(v?' · '+cbTxt(v):'');
+ else if(l.st==='naoatendeu')s='📵 Não atendeu';
+ else if(l.st==='ligardepois'&&l.cb)s='🕑 Ligar em '+cbTxt(l.cb);
+ return s?'<div class="aviso">'+s+'</div>':''}
+function agendar(fid,lid){var l=lnd(fid,lid);editVisit(null,{name:l.name,phone:l.phone,notes:l.obs||''},fid,lid)}
+function nao(fid,lid){var l=lnd(fid,lid);l.st='naoatendeu';delete l.cb;save();render()}
+function editCb(fid,lid){var t=lid?lnd(fid,lid):fnd(fid);
+ sheet(lid?'Ligar outro dia':'Lembrar de ligar',[{k:'date',l:'Dia *',t:'date',req:1},{k:'time',l:'Horário *',t:'time',req:1}],t.cb||{date:today(),time:'09:00'},function(o){
+  t.cb={date:o.date,time:o.time};if(lid)t.st='ligardepois';
+  var k=(lid?'l'+lid:'f'+fid)+'|';S.fired=S.fired.filter(function(x){return x.indexOf(k)!==0})})}
 function sheet(title,fields,vals,ok){
  var s=document.createElement('div');s.className='shade';
  s.innerHTML='<div class="sheet"><h3>'+esc(title)+'</h3>'+fields.map(function(f){
@@ -141,21 +169,23 @@ function sheet(title,fields,vals,ok){
   s.querySelectorAll('[data-k]').forEach(function(i){o[i.dataset.k]=i.value.trim()});
   fields.forEach(function(f){if(f.req&&!o[f.k])bad=true});if(bad){alert('Preencha os campos obrigatórios.');return}
   ok(o);s.remove();save();render()}}
-function editVisit(id){var v=S.visits.find(function(x){return x.id===id})||{date:sel,time:'09:00'};
+function editVisit(id,pre,fid,lid){var v=S.visits.find(function(x){return x.id===id})||Object.assign({date:sel,time:'09:00'},pre||{});
  sheet(id?'Editar visita':'Nova visita',[{k:'name',l:'Pessoa visitada *',req:1},{k:'phone',l:'Número de celular',t:'tel'},{k:'date',l:'Data *',t:'date',req:1},{k:'time',l:'Hora *',t:'time',req:1},{k:'addr',l:'Endereço'},{k:'notes',l:'Observações',t:'area'}],v,function(o){
   if(id)Object.assign(v,o);else{o.id=uid();S.visits.push(o)}
-  S.fired=S.fired.filter(function(k){return k.indexOf((id||o.id)+'|')!==0});sel=o.date;mon=o.date.slice(0,7);tick()})}
+  S.fired=S.fired.filter(function(k){return k.indexOf('v'+(id||o.id)+'|')!==0});if(!id&&lid){var ll=lnd(fid,lid);if(ll){ll.st='agendado';ll.ag=o.id;delete ll.cb}}sel=o.date;mon=o.date.slice(0,7);tick()})}
 function done(id){var v=S.visits.find(function(x){return x.id===id});v.done=!v.done;save();render()}
 function delVisit(id){if(confirm('Excluir esta visita?')){S.visits=S.visits.filter(function(x){return x.id!==id});save();render()}}
-function openLides(id){var v=S.visits.find(function(x){return x.id===id}),f=S.folders.find(function(x){return x.name.toLowerCase()===v.name.toLowerCase()});
- if(!f){f={id:uid(),name:v.name,leads:[]};S.folders.push(f);save()}tab='lides';openF=f.id;render()}
+function folderOf(v){var f=S.folders.find(function(x){return x.name.toLowerCase()===v.name.toLowerCase()});
+ if(!f){f={id:uid(),name:v.name,leads:[]};S.folders.push(f)}if(v.phone&&!f.phone)f.phone=v.phone;save();return f}
+function openLeads(id){var f=folderOf(S.visits.find(function(x){return x.id===id}));tab='leads';openF=f.id;render()}
+function cbVisit(id){editCb(folderOf(S.visits.find(function(x){return x.id===id})).id)}
 function editFolder(id){var f=S.folders.find(function(x){return x.id===id})||{};
- sheet(id?'Renomear pasta':'Nova pessoa visitada',[{k:'name',l:'Nome da pessoa *',req:1}],f,function(o){if(id)f.name=o.name;else S.folders.push({id:uid(),name:o.name,leads:[]})})}
-function delFolder(id){if(confirm('Excluir esta pasta e todos os lides dela?')){S.folders=S.folders.filter(function(x){return x.id!==id});openF=null;save();render()}}
+ sheet(id?'Renomear pasta':'Nova pessoa visitada',[{k:'name',l:'Nome da pessoa *',req:1},{k:'phone',l:'Número de celular',t:'tel'}],f,function(o){if(id){f.name=o.name;f.phone=o.phone}else S.folders.push({id:uid(),name:o.name,phone:o.phone,leads:[]})})}
+function delFolder(id){if(confirm('Excluir esta pasta e todos os leads dela?')){S.folders=S.folders.filter(function(x){return x.id!==id});openF=null;save();render()}}
 function editLead(fid,id){var f=S.folders.find(function(x){return x.id===fid}),l=f.leads.find(function(x){return x.id===id})||{};
- sheet(id?'Editar lide':'Novo lide',[{k:'name',l:'Nome *',req:1},{k:'phone',l:'Número de celular *',t:'tel',req:1},{k:'obs',l:'Observações',t:'area'}],l,function(o){
+ sheet(id?'Editar lead':'Novo lead',[{k:'name',l:'Nome *',req:1},{k:'phone',l:'Número de celular *',t:'tel',req:1},{k:'obs',l:'Observações',t:'area'}],l,function(o){
   if(id)Object.assign(l,o);else{o.id=uid();f.leads.push(o)}})}
-function delLead(fid,id){if(confirm('Excluir este lide?')){var f=S.folders.find(function(x){return x.id===fid});f.leads=f.leads.filter(function(x){return x.id!==id});save();render()}}
+function delLead(fid,id){if(confirm('Excluir este lead?')){var f=S.folders.find(function(x){return x.id===fid});f.leads=f.leads.filter(function(x){return x.id!==id});save();render()}}
 var LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
 function hid(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%2147483000+1}
 async function sched(){
@@ -166,8 +196,7 @@ async function sched(){
   if(p.display!=='granted')return;
   var pend=await LN.getPending();
   if(pend.notifications.length)await LN.cancel({notifications:pend.notifications});
-  var n=Date.now(),list=S.visits.filter(function(v){return !v.done&&remTs(v)>n}).map(function(v){
-   return{id:hid(v.id),title:'Visita agendada',body:v.name+' · '+v.date.split('-').reverse().join('/')+' às '+v.time,schedule:{at:new Date(remTs(v)),allowWhileIdle:true}}});
+  var n=Date.now(),list=rems().filter(function(x){return x.ts>n}).map(function(x){return{id:hid(x.k),title:x.t,body:x.b,schedule:{at:new Date(x.ts),allowWhileIdle:true}}});
   if(list.length)await LN.schedule({notifications:list});
  }catch(e){}
 }
