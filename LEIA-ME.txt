@@ -1,0 +1,4 @@
+1. Crie um repositório no github.com e envie todos estes arquivos (inclusive a pasta .github/workflows/apk.yml).
+2. Abra a aba Actions > "Gerar APK" (roda sozinho a cada envio; também dá para rodar com "Run workflow").
+3. Quando terminar (5 a 10 min), abra a execução > Artifacts > baixe "agenda-royal-prestige-apk", extraia e instale o app-debug.apk.
+4. No primeiro uso, aceite a permissão de notificações.

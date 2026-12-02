@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061633">
+<title>Agenda Royal Prestige</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f0f3f9;--card:#fff;--ink:#0e1a33;--mut:#5d6a83;--wine:#0b2a5b;--gold:#b8923a;--line:#dce2ee;--soft:#e7ecf6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1220;--card:#121c30;--ink:#eaf0fb;--mut:#93a3c0;--wine:#3b78de;--gold:#d6b25e;--line:#23324f;--soft:#1b2a45;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1220;--card:#121c30;--ink:#eaf0fb;--mut:#93a3c0;--wine:#3b78de;--gold:#d6b25e;--line:#23324f;--soft:#1b2a45;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;font-size:16px;padding-bottom:84px}
+header{background:linear-gradient(135deg,#061633,#123a7a);color:#fff;padding:20px 20px 22px;border-radius:0 0 24px 24px;border-bottom:3px solid #c9a24b}
+header small{letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:#e3c46f}
+header h1{margin:4px 0 0;font:600 24px Georgia,"Times New Roman",serif}
+main{padding:14px;max-width:560px;margin:0 auto}
+h2{font:600 13px system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:18px 4px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(10,30,70,.07)}
+.row{display:flex;gap:12px;align-items:flex-start}
+.time{background:var(--wine);color:#fff;border-radius:12px;padding:8px 10px;font-weight:600;font-size:15px;min-width:62px;text-align:center}
+.grow{flex:1;min-width:0}
+.name{font-weight:600;font-size:17px}
+.mut{color:var(--mut);font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+.aviso{font-size:12.5px;color:var(--gold);margin-top:6px}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button,.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:9px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+.pri{background:var(--wine);color:#fff;border-color:var(--wine)}
+.call{background:#1f8a4c;color:#fff;border-color:#1f8a4c;font-weight:600}
+.danger{color:#d0453a}
+.alert{background:linear-gradient(135deg,#fff6dc,#fbe9b5);color:#4a3600;border:1px solid #e6cf85;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:14.5px}
+.empty{text-align:center;color:var(--mut);padding:28px 12px}
+.empty b{display:block;font-size:34px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;border:0;background:none;padding:8px;font-size:12.5px;color:var(--mut)}
+nav button b{display:block;font-size:20px}
+nav button.on{color:var(--wine);font-weight:600}
+.fab{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:#c9a24b;color:#0b1d3f;font-size:30px;border:0;box-shadow:0 6px 16px rgba(0,0,0,.3);z-index:6;padding:0}
+.chev{color:var(--mut);font-size:22px;align-self:center}
+.badge{background:var(--soft);border-radius:20px;padding:3px 10px;font-size:12.5px;color:var(--mut)}
+.back{background:none;border:0;color:var(--wine);padding:4px 0;margin-bottom:6px;font-weight:600}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 6px 10px;margin-bottom:6px;box-shadow:0 1px 3px rgba(10,30,70,.07)}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:0 6px 6px}
+.mh b{font:600 19px Georgia,serif;text-transform:capitalize}
+.mh button{border:0;background:none;color:var(--wine);font-size:22px;padding:2px 10px}
+.mh .tdy{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:14px;padding:4px 10px}
+.g{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:2px}
+.g i{font-style:normal;font-size:12px;color:var(--mut);padding:4px 0}
+.g button{border:0;background:none;padding:0;height:44px;border-radius:50%;color:var(--ink);font-size:15px;position:relative}
+.g .o{opacity:.4}
+.g .t{color:var(--wine);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--wine)}
+.g .s{background:var(--wine);color:#fff;box-shadow:none;opacity:1}
+.g em{position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#c9a24b}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10;display:flex;align-items:flex-end}
+.sheet{background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+.sheet h3{margin:0 0 12px;font:600 20px Georgia,serif}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+</style>
+</head>
+<body>
+<header><small>♛ Royal Prestige</small><h1 id="ttl">Minha agenda</h1></header>
+<main id="app"></main>
+<button class="fab" id="fab" aria-label="Adicionar">+</button>
+<nav>
+<button id="t-agenda" onclick="go('agenda')"><b>📅</b>Agenda</button>
+<button id="t-lides" onclick="go('lides')"><b>📁</b>Lides</button>
+</nav>
+<script>
+var S={visits:[],folders:[],fired:[]},tab='agenda',openF=null,sel=today(),mon=sel.slice(0,7);
+try{var r=localStorage.getItem('rp_v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+function today(){return new Date().toLocaleDateString('sv-SE')}
+function save(){try{localStorage.setItem('rp_v1',JSON.stringify(S))}catch(e){}clearTimeout(window._st);window._st=setTimeout(sched,600)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function $(s){return document.querySelector(s)}
+function vts(v){return new Date(v.date+'T'+v.time+':00').getTime()}
+function remTs(v){var d=new Date(v.date+'T'+v.time+':00'),m=d.getHours()<12,x=new Date(d);
+ if(m){x.setDate(x.getDate()-1);x.setHours(20,0,0,0)}else x.setHours(8,0,0,0);return x.getTime()}
+function fd(t,o){return new Date(t).toLocaleDateString('pt-BR',o)}
+function dayLabel(date){var d=new Date(date+'T12:00:00'),t=new Date();t.setHours(12,0,0,0);
+ var diff=Math.round((d-t)/864e5),base=fd(d,{weekday:'long',day:'numeric',month:'long'});
+ return diff===0?'Hoje · '+base:diff===1?'Amanhã · '+base:base}
+function go(t){tab=t;openF=null;render()}
+function pick(k){sel=k;mon=k.slice(0,7);render()}
+function mv(n){var d=new Date(+mon.slice(0,4),+mon.slice(5)-1+n,1);mon=d.toLocaleDateString('sv-SE').slice(0,7);render()}
+function render(){
+ var a=$('#app');$('#t-agenda').className=tab==='agenda'?'on':'';$('#t-lides').className=tab==='lides'?'on':'';
+ if(tab==='agenda'){$('#ttl').textContent='Minha agenda';a.innerHTML=agenda();$('#fab').onclick=function(){editVisit()}}
+ else if(openF){var f=S.folders.find(function(x){return x.id===openF});if(!f){openF=null;return render()}
+  $('#ttl').textContent=f.name;a.innerHTML=folder(f);$('#fab').onclick=function(){editLead(f.id)}}
+ else{$('#ttl').textContent='Lides';a.innerHTML=folders();$('#fab').onclick=function(){editFolder()}}
+}
+function cal(){
+ var y=+mon.slice(0,4),m=+mon.slice(5)-1,first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),
+ rows=Math.ceil((first.getDay()+new Date(y,m+1,0).getDate())/7),td=today(),cnt={};
+ S.visits.forEach(function(v){if(!v.done)cnt[v.date]=1});
+ var h='<div class="cal"><div class="mh"><b>'+esc(first.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))+'</b><span><button class="tdy" onclick="pick(today())">Hoje</button><button onclick="mv(-1)">‹</button><button onclick="mv(1)">›</button></span></div><div class="g">'
+ +'DSTQQSS'.split('').map(function(d){return '<i>'+d+'</i>'}).join('');
+ for(var i=0;i<rows*7;i++){var d=new Date(start);d.setDate(start.getDate()+i);var k=d.toLocaleDateString('sv-SE');
+  h+='<button class="'+(d.getMonth()!==m?'o ':'')+(k===td?'t ':'')+(k===sel?'s':'')+'" onclick="pick(\''+k+'\')">'+d.getDate()+(cnt[k]?'<em></em>':'')+'</button>'}
+ return h+'</div></div>'}
+function agenda(){
+ var n=Date.now(),h='',canN='Notification' in window;
+ var due=S.visits.filter(function(v){return !v.done&&remTs(v)<=n&&n<vts(v)}).sort(function(a,b){return vts(a)-vts(b)});
+ if(due.length)h+='<div class="alert"><b>🔔 Lembrete</b><br>'+due.map(function(v){return esc(v.name)+' · '+dayLabel(v.date).split(' · ')[0]+' às '+v.time}).join('<br>')+'</div>';
+ h+=cal();
+ var dv=S.visits.filter(function(v){return v.date===sel}).sort(function(a,b){return vts(a)-vts(b)});
+ h+='<h2>'+esc(dayLabel(sel))+'</h2>';
+ return h+(dv.length?dv.map(function(v){return vcard(v)}).join(''):'<div class="empty"><b>🗓️</b>Nenhuma visita neste dia.<br>Toque em + para agendar.</div>')}
+function vcard(v){var rt=remTs(v);
+ return '<div class="card" style="'+(v.done?'opacity:.6':'')+'"><div class="row"><div class="time">'+esc(v.time)+'</div><div class="grow"><div class="name">'+esc(v.name)+'</div>'
+ +(v.phone?'<div class="mut">📱 '+esc(v.phone)+'</div>':'')+(v.addr?'<div class="mut">📍 '+esc(v.addr)+'</div>':'')+(v.notes?'<div class="mut">'+esc(v.notes)+'</div>':'')
+ +(v.done?'':'<div class="aviso">🔔 Aviso: '+esc(fd(rt,{weekday:'short',day:'numeric',month:'short'}))+' às '+new Date(rt).getHours()+'h</div>')+'</div></div>'
+ +'<div class="acts">'+(v.phone?'<a class="btn call" href="tel:'+esc(String(v.phone).replace(/[^\d+]/g,''))+'">📞 Ligar</a>':'')
+ +'<button onclick="openLides(\''+v.id+'\')">📁 Lides</button>'
+ +'<button onclick="done(\''+v.id+'\')">'+(v.done?'Reabrir':'✓ Concluir')+'</button>'
+ +'<button onclick="editVisit(\''+v.id+'\')">Editar</button><button class="danger" onclick="delVisit(\''+v.id+'\')">Excluir</button></div></div>'}
+function folders(){
+ if(!S.folders.length)return '<div class="empty"><b>📁</b>Nenhuma pasta ainda.<br>Toque em + para adicionar uma pessoa visitada.</div>';
+ return '<h2>Pessoas visitadas</h2>'+S.folders.slice().sort(function(a,b){return a.name.localeCompare(b.name,'pt-BR')}).map(function(f){
+  return '<div class="card row" onclick="openF=\''+f.id+'\';render()" style="cursor:pointer"><div class="grow"><div class="name">'+esc(f.name)+'</div></div><span class="badge">'+f.leads.length+' lide'+(f.leads.length===1?'':'s')+'</span><span class="chev">›</span></div>'}).join('')}
+function folder(f){
+ var h='<button class="back" onclick="openF=null;render()">‹ Todas as pessoas</button>';
+ h+='<div class="acts" style="margin:0 0 6px"><button onclick="editFolder(\''+f.id+'\')">Renomear pasta</button><button class="danger" onclick="delFolder(\''+f.id+'\')">Excluir pasta</button></div>';
+ if(!f.leads.length)return h+'<div class="empty"><b>🤝</b>Nenhum lide nesta pasta.<br>Toque em + para adicionar.</div>';
+ return h+'<h2>Lides indicados por '+esc(f.name)+'</h2>'+f.leads.map(function(l){
+  return '<div class="card"><div class="name">'+esc(l.name)+'</div><div class="mut">📱 '+esc(l.phone)+'</div>'+(l.obs?'<div class="mut">'+esc(l.obs)+'</div>':'')
+  +'<div class="acts"><a class="btn call" href="tel:'+esc(String(l.phone).replace(/[^\d+]/g,''))+'">📞 Ligar</a><button onclick="editLead(\''+f.id+'\',\''+l.id+'\')">Editar</button><button class="danger" onclick="delLead(\''+f.id+'\',\''+l.id+'\')">Excluir</button></div></div>'}).join('')}
+function sheet(title,fields,vals,ok){
+ var s=document.createElement('div');s.className='shade';
+ s.innerHTML='<div class="sheet"><h3>'+esc(title)+'</h3>'+fields.map(function(f){
+  var v=esc(vals[f.k]||'');return '<label>'+f.l+'</label>'+(f.t==='area'?'<textarea data-k="'+f.k+'">'+v+'</textarea>':'<input data-k="'+f.k+'" type="'+(f.t||'text')+'" value="'+v+'">')}).join('')
+  +'<div class="acts" style="margin-top:16px"><button class="pri" data-ok>Salvar</button><button data-no>Cancelar</button></div></div>';
+ document.body.appendChild(s);
+ s.addEventListener('click',function(e){if(e.target===s||e.target.hasAttribute('data-no'))s.remove()});
+ s.querySelector('[data-ok]').onclick=function(){var o={},bad=false;
+  s.querySelectorAll('[data-k]').forEach(function(i){o[i.dataset.k]=i.value.trim()});
+  fields.forEach(function(f){if(f.req&&!o[f.k])bad=true});if(bad){alert('Preencha os campos obrigatórios.');return}
+  ok(o);s.remove();save();render()}}
+function editVisit(id){var v=S.visits.find(function(x){return x.id===id})||{date:sel,time:'09:00'};
+ sheet(id?'Editar visita':'Nova visita',[{k:'name',l:'Pessoa visitada *',req:1},{k:'phone',l:'Número de celular',t:'tel'},{k:'date',l:'Data *',t:'date',req:1},{k:'time',l:'Hora *',t:'time',req:1},{k:'addr',l:'Endereço'},{k:'notes',l:'Observações',t:'area'}],v,function(o){
+  if(id)Object.assign(v,o);else{o.id=uid();S.visits.push(o)}
+  S.fired=S.fired.filter(function(k){return k.indexOf((id||o.id)+'|')!==0});sel=o.date;mon=o.date.slice(0,7);tick()})}
+function done(id){var v=S.visits.find(function(x){return x.id===id});v.done=!v.done;save();render()}
+function delVisit(id){if(confirm('Excluir esta visita?')){S.visits=S.visits.filter(function(x){return x.id!==id});save();render()}}
+function openLides(id){var v=S.visits.find(function(x){return x.id===id}),f=S.folders.find(function(x){return x.name.toLowerCase()===v.name.toLowerCase()});
+ if(!f){f={id:uid(),name:v.name,leads:[]};S.folders.push(f);save()}tab='lides';openF=f.id;render()}
+function editFolder(id){var f=S.folders.find(function(x){return x.id===id})||{};
+ sheet(id?'Renomear pasta':'Nova pessoa visitada',[{k:'name',l:'Nome da pessoa *',req:1}],f,function(o){if(id)f.name=o.name;else S.folders.push({id:uid(),name:o.name,leads:[]})})}
+function delFolder(id){if(confirm('Excluir esta pasta e todos os lides dela?')){S.folders=S.folders.filter(function(x){return x.id!==id});openF=null;save();render()}}
+function editLead(fid,id){var f=S.folders.find(function(x){return x.id===fid}),l=f.leads.find(function(x){return x.id===id})||{};
+ sheet(id?'Editar lide':'Novo lide',[{k:'name',l:'Nome *',req:1},{k:'phone',l:'Número de celular *',t:'tel',req:1},{k:'obs',l:'Observações',t:'area'}],l,function(o){
+  if(id)Object.assign(l,o);else{o.id=uid();f.leads.push(o)}})}
+function delLead(fid,id){if(confirm('Excluir este lide?')){var f=S.folders.find(function(x){return x.id===fid});f.leads=f.leads.filter(function(x){return x.id!==id});save();render()}}
+var LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+function hid(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%2147483000+1}
+async function sched(){
+ if(!LN)return;
+ try{
+  var p=await LN.checkPermissions();
+  if(p.display!=='granted')p=await LN.requestPermissions();
+  if(p.display!=='granted')return;
+  var pend=await LN.getPending();
+  if(pend.notifications.length)await LN.cancel({notifications:pend.notifications});
+  var n=Date.now(),list=S.visits.filter(function(v){return !v.done&&remTs(v)>n}).map(function(v){
+   return{id:hid(v.id),title:'Visita agendada',body:v.name+' · '+v.date.split('-').reverse().join('/')+' às '+v.time,schedule:{at:new Date(remTs(v)),allowWhileIdle:true}}});
+  if(list.length)await LN.schedule({notifications:list});
+ }catch(e){}
+}
+function tick(){render()}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+setInterval(function(){if(!document.querySelector('.shade'))tick()},30000);tick();sched();
+</script>
+</body>
+</html>
